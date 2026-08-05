@@ -66,7 +66,7 @@ export function TodayScreen() {
           '알림',
           canScheduleNotifications()
             ? '알림 권한이 없어 리마인더 없이 저장했어요.'
-            : 'Expo Go(Android)에서는 알림을 쓸 수 없어 리마인더 없이 저장했어요.',
+            : 'Expo Go에서는 알림을 쓸 수 없어요. development build에서 다시 시도하세요.',
         );
       }
     }
@@ -95,7 +95,16 @@ export function TodayScreen() {
           await cancelTodoReminder(todo.notificationId);
           return { ...todo, completed, notificationId: null };
         }
-        return { ...todo, completed };
+
+        // 완료 해제: 미래 마감이면 알림 재예약
+        if (todo.dueAt) {
+          const when = new Date(todo.dueAt);
+          if (when.getTime() > Date.now()) {
+            const notificationId = await scheduleTodoReminder(todo.title, when);
+            return { ...todo, completed, notificationId };
+          }
+        }
+        return { ...todo, completed, notificationId: null };
       }),
     );
     await persist(next);

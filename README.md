@@ -29,4 +29,5 @@ npx expo start --tunnel
 
 Expo Go(SDK 57)로 QR 코드를 스캔하거나 Android 에뮬레이터에서 실행하세요.
 
-알림은 **development build + 실제 기기**에서 가장 안정적으로 동작합니다. Android Expo Go에서는 알림이 제한됩니다. 자세한 내용은 [개발 가이드](docs/개발가이드.md)를 보세요.
+알림은 **development build + 실제 기기**에서 확인하세요. Android Expo Go에서는 알림이 제한됩니다.  
+빌드·실행 절차는 [개발 가이드](docs/개발가이드.md) §4를 보세요.

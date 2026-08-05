@@ -6,6 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "scheme": "daylog",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -13,12 +14,14 @@
     },
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "com.hjyouns.daylog",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "일기 사진 첨부를 위해 사진 접근이 필요합니다.",
         "NSUserNotificationsUsageDescription": "할 일 마감 알림을 보내기 위해 알림 권한이 필요합니다."
       }
     },
     "android": {
+      "package": "com.hjyouns.daylog",
       "adaptiveIcon": {
         "backgroundColor": "#E4F1EC",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -27,16 +30,18 @@
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "RECEIVE_BOOT_COMPLETED",
-        "SCHEDULE_EXACT_ALARM",
-        "POST_NOTIFICATIONS",
-        "READ_MEDIA_IMAGES"
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "expo-dev-client",
       [
         "expo-notifications",
         {
@@ -51,6 +56,11 @@
           "photosPermission": "일기 사진 첨부를 위해 사진 접근이 필요합니다."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "6dbe1c0f-8cc0-4e2c-9aae-38d439666cd0"
+      }
+    }
   }
 }

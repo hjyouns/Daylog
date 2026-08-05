@@ -1,5 +1,6 @@
 import { Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DiaryScreen } from '../screens/DiaryScreen';
 import { MemoScreen } from '../screens/MemoScreen';
 import { TodayScreen } from '../screens/TodayScreen';
@@ -12,6 +13,7 @@ export type RootTabParamList = {
 };
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
+const TAB_BAR_CONTENT_HEIGHT = 56;
 
 function TabLabel({ label, focused }: { label: string; focused: boolean }) {
   return (
@@ -28,6 +30,9 @@ function TabLabel({ label, focused }: { label: string; focused: boolean }) {
 }
 
 export function RootTabs() {
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, 8);
+
   return (
     <Tab.Navigator
       screenOptions={{
@@ -35,8 +40,8 @@ export function RootTabs() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.line,
-          height: 64,
-          paddingBottom: 8,
+          height: TAB_BAR_CONTENT_HEIGHT + bottomPad,
+          paddingBottom: bottomPad,
           paddingTop: 8,
         },
         tabBarActiveTintColor: colors.accent,
