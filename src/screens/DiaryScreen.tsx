@@ -12,15 +12,16 @@ import {
   View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { DateBar } from '../components/DateBar';
+import { useSelectedDate } from '../context/SelectedDateContext';
 import { pickDiaryPhoto } from '../services/photos';
 import { loadDiaryForDate, upsertDiary } from '../storage/diary';
 import { colors } from '../theme/colors';
 import { MOOD_OPTIONS, type DiaryEntry, type Mood } from '../types';
-import { formatKoreanDate, toDateKey } from '../utils/date';
 import { createId } from '../utils/id';
 
 export function DiaryScreen() {
-  const dateKey = toDateKey();
+  const { dateKey, isSelectedToday } = useSelectedDate();
   const [entryId, setEntryId] = useState(createId('diary'));
   const [mood, setMood] = useState<Mood | null>(null);
   const [content, setContent] = useState('');
@@ -61,7 +62,10 @@ export function DiaryScreen() {
     };
     await upsertDiary(entry);
     setSavedAt(entry.updatedAt);
-    Alert.alert('저장됨', '오늘의 일기를 저장했어요.');
+    Alert.alert(
+      '저장됨',
+      isSelectedToday ? '오늘의 일기를 저장했어요.' : '선택한 날짜의 일기를 저장했어요.',
+    );
   };
 
   const onPickPhoto = async () => {
@@ -80,9 +84,9 @@ export function DiaryScreen() {
     >
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>하루 느낌</Text>
-        <Text style={styles.sub}>{formatKoreanDate()}</Text>
+        <DateBar />
 
-        <Text style={styles.label}>오늘의 기분</Text>
+        <Text style={styles.label}>{isSelectedToday ? '오늘의 기분' : '이 날의 기분'}</Text>
         <View style={styles.moods}>
           {MOOD_OPTIONS.map((option) => {
             const active = mood === option.value;
@@ -105,7 +109,7 @@ export function DiaryScreen() {
         <TextInput
           value={content}
           onChangeText={setContent}
-          placeholder="오늘 하루는 어땠나요?"
+          placeholder="그날은 어땠나요?"
           placeholderTextColor={colors.muted}
           style={styles.input}
           multiline
@@ -159,10 +163,6 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '800',
     color: colors.ink,
-  },
-  sub: {
-    color: colors.muted,
-    marginBottom: 8,
   },
   label: {
     marginTop: 8,

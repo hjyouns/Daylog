@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -10,19 +10,23 @@ import {
   View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { DateBar } from '../components/DateBar';
+import { useSelectedDate } from '../context/SelectedDateContext';
 import { loadMemos, loadMemosForDate, saveMemos } from '../storage/memos';
 import { colors } from '../theme/colors';
 import type { Memo } from '../types';
-import { formatKoreanDate, toDateKey } from '../utils/date';
 import { createId } from '../utils/id';
 
 export function MemoScreen() {
-  const dateKey = toDateKey();
+  const { dateKey, isSelectedToday } = useSelectedDate();
   const [memos, setMemos] = useState<Memo[]>([]);
   const [content, setContent] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState('');
 
   const refresh = useCallback(async () => {
     setMemos(await loadMemosForDate(dateKey));
+    setEditingId(null);
   }, [dateKey]);
 
   useFocusEffect(
@@ -30,6 +34,11 @@ export function MemoScreen() {
       void refresh();
     }, [refresh]),
   );
+
+  useEffect(() => {
+    setEditingId(null);
+    setEditDraft('');
+  }, [dateKey]);
 
   const persist = async (next: Memo[]) => {
     const all = await loadMemos();
@@ -51,7 +60,32 @@ export function MemoScreen() {
     setContent('');
   };
 
+  const startEdit = (memo: Memo) => {
+    setEditingId(memo.id);
+    setEditDraft(memo.content);
+  };
+
+  const saveEdit = async () => {
+    if (!editingId) return;
+    const trimmed = editDraft.trim();
+    if (!trimmed) return;
+    const next = memos.map((memo) =>
+      memo.id === editingId
+        ? { ...memo, content: trimmed, updatedAt: new Date().toISOString() }
+        : memo,
+    );
+    await persist(next);
+    setEditingId(null);
+    setEditDraft('');
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditDraft('');
+  };
+
   const deleteMemo = async (id: string) => {
+    if (editingId === id) cancelEdit();
     await persist(memos.filter((m) => m.id !== id));
   };
 
@@ -62,7 +96,11 @@ export function MemoScreen() {
     >
       <View style={styles.header}>
         <Text style={styles.title}>메모</Text>
-        <Text style={styles.sub}>{formatKoreanDate()} · 짧은 메모를 남겨보세요</Text>
+        <DateBar
+          subtitle={
+            isSelectedToday ? '짧은 메모를 남겨보세요' : '이 날짜의 메모'
+          }
+        />
       </View>
 
       <View style={styles.composer}>
@@ -84,15 +122,50 @@ export function MemoScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-        ListEmptyComponent={<Text style={styles.empty}>오늘 메모가 없습니다.</Text>}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Text style={styles.cardText}>{item.content}</Text>
-            <Pressable onPress={() => void deleteMemo(item.id)}>
-              <Text style={styles.delete}>삭제</Text>
-            </Pressable>
-          </View>
-        )}
+        ListEmptyComponent={
+          <Text style={styles.empty}>
+            {isSelectedToday ? '오늘 메모가 없습니다.' : '이 날짜 메모가 없습니다.'}
+          </Text>
+        }
+        renderItem={({ item }) => {
+          const editing = editingId === item.id;
+          return (
+            <View style={styles.card}>
+              {editing ? (
+                <TextInput
+                  value={editDraft}
+                  onChangeText={setEditDraft}
+                  style={styles.editInput}
+                  multiline
+                  autoFocus
+                />
+              ) : (
+                <Text style={styles.cardText}>{item.content}</Text>
+              )}
+              <View style={styles.cardActions}>
+                {editing ? (
+                  <>
+                    <Pressable onPress={() => void saveEdit()}>
+                      <Text style={styles.save}>저장</Text>
+                    </Pressable>
+                    <Pressable onPress={cancelEdit}>
+                      <Text style={styles.cancel}>취소</Text>
+                    </Pressable>
+                  </>
+                ) : (
+                  <>
+                    <Pressable onPress={() => startEdit(item)}>
+                      <Text style={styles.edit}>수정</Text>
+                    </Pressable>
+                    <Pressable onPress={() => void deleteMemo(item.id)}>
+                      <Text style={styles.delete}>삭제</Text>
+                    </Pressable>
+                  </>
+                )}
+              </View>
+            </View>
+          );
+        }}
       />
     </KeyboardAvoidingView>
   );
@@ -106,16 +179,12 @@ const styles = StyleSheet.create({
   header: {
     paddingTop: 18,
     paddingHorizontal: 20,
-    gap: 4,
+    gap: 10,
   },
   title: {
     fontSize: 28,
     fontWeight: '800',
     color: colors.ink,
-  },
-  sub: {
-    color: colors.muted,
-    fontSize: 13,
   },
   composer: {
     margin: 20,
@@ -161,11 +230,40 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
   },
+  editInput: {
+    minHeight: 72,
+    fontSize: 15,
+    color: colors.ink,
+    lineHeight: 22,
+    textAlignVertical: 'top',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+    paddingBottom: 8,
+  },
+  cardActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 14,
+  },
+  edit: {
+    color: colors.accent,
+    fontWeight: '600',
+    fontSize: 13,
+  },
+  save: {
+    color: colors.accent,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  cancel: {
+    color: colors.muted,
+    fontWeight: '600',
+    fontSize: 13,
+  },
   delete: {
     color: colors.danger,
     fontWeight: '600',
     fontSize: 13,
-    alignSelf: 'flex-end',
   },
   empty: {
     textAlign: 'center',

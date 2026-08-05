@@ -5,8 +5,24 @@ export function toDateKey(date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-export function formatKoreanDate(date = new Date()): string {
-  return date.toLocaleDateString('ko-KR', {
+export function parseDateKey(dateKey: string): Date {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export function shiftDateKey(dateKey: string, deltaDays: number): string {
+  const date = parseDateKey(dateKey);
+  date.setDate(date.getDate() + deltaDays);
+  return toDateKey(date);
+}
+
+export function isToday(dateKey: string): boolean {
+  return dateKey === toDateKey();
+}
+
+export function formatKoreanDate(date: Date | string = new Date()): string {
+  const value = typeof date === 'string' ? parseDateKey(date) : date;
+  return value.toLocaleDateString('ko-KR', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

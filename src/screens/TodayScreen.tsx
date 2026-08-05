@@ -12,7 +12,9 @@ import {
 } from 'react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useFocusEffect } from '@react-navigation/native';
+import { DateBar } from '../components/DateBar';
 import { TodoItem } from '../components/TodoItem';
+import { useSelectedDate } from '../context/SelectedDateContext';
 import {
   canScheduleNotifications,
   cancelTodoReminder,
@@ -21,11 +23,11 @@ import {
 import { loadTodos, loadTodosForDate, saveTodos } from '../storage/todos';
 import { colors } from '../theme/colors';
 import type { Todo } from '../types';
-import { combineDateAndTime, formatKoreanDate, toDateKey } from '../utils/date';
+import { combineDateAndTime } from '../utils/date';
 import { createId } from '../utils/id';
 
 export function TodayScreen() {
-  const dateKey = toDateKey();
+  const { dateKey, isSelectedToday } = useSelectedDate();
   const [todos, setTodos] = useState<Todo[]>([]);
   const [title, setTitle] = useState('');
   const [dueTime, setDueTime] = useState<Date | null>(null);
@@ -99,6 +101,13 @@ export function TodayScreen() {
     await persist(next);
   };
 
+  const editTodo = async (id: string, nextTitle: string) => {
+    const next = todos.map((todo) =>
+      todo.id === id ? { ...todo, title: nextTitle } : todo,
+    );
+    await persist(next);
+  };
+
   const deleteTodo = async (id: string) => {
     const target = todos.find((t) => t.id === id);
     if (target) await cancelTodoReminder(target.notificationId);
@@ -111,6 +120,12 @@ export function TodayScreen() {
   };
 
   const doneCount = todos.filter((t) => t.completed).length;
+  const summary =
+    todos.length === 0
+      ? isSelectedToday
+        ? '오늘 할 일을 추가해 보세요'
+        : '이 날짜에 할 일을 추가해 보세요'
+      : `${doneCount}/${todos.length} 완료`;
 
   return (
     <KeyboardAvoidingView
@@ -119,12 +134,7 @@ export function TodayScreen() {
     >
       <View style={styles.header}>
         <Text style={styles.brand}>Daylog</Text>
-        <Text style={styles.date}>{formatKoreanDate()}</Text>
-        <Text style={styles.summary}>
-          {todos.length === 0
-            ? '오늘 할 일을 추가해 보세요'
-            : `${doneCount}/${todos.length} 완료`}
-        </Text>
+        <DateBar subtitle={summary} />
       </View>
 
       <View style={styles.composer}>
@@ -182,6 +192,7 @@ export function TodayScreen() {
             todo={item}
             onToggle={(id) => void toggleTodo(id)}
             onDelete={(id) => void deleteTodo(id)}
+            onEdit={(id, nextTitle) => void editTodo(id, nextTitle)}
           />
         )}
       />
@@ -198,22 +209,13 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingHorizontal: 20,
     paddingBottom: 8,
-    gap: 4,
+    gap: 10,
   },
   brand: {
     fontSize: 28,
     fontWeight: '800',
     color: colors.accent,
     letterSpacing: -0.5,
-  },
-  date: {
-    fontSize: 15,
-    color: colors.ink,
-    fontWeight: '600',
-  },
-  summary: {
-    fontSize: 13,
-    color: colors.muted,
   },
   composer: {
     marginHorizontal: 20,
