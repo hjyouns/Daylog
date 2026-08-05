@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Daylog",
+    "slug": "Daylog",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F3F6F4"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "일기 사진 첨부를 위해 사진 접근이 필요합니다.",
+        "NSUserNotificationsUsageDescription": "할 일 마감 알림을 보내기 위해 알림 권한이 필요합니다."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E4F1EC",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "RECEIVE_BOOT_COMPLETED",
+        "SCHEDULE_EXACT_ALARM",
+        "POST_NOTIFICATIONS",
+        "READ_MEDIA_IMAGES"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#2F6F5E",
+          "defaultChannel": "todos"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "일기 사진 첨부를 위해 사진 접근이 필요합니다."
+        }
+      ]
+    ]
+  }
+}
